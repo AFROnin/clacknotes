@@ -29,14 +29,16 @@ def totp_code(secret: str, counter: int | None = None, *, for_time: int | None =
     return f"{value % 1_000_000:06d}"
 
 
-def verify_totp(secret: str, code: str) -> bool:
+def totp_step(secret: str, code: str) -> int | None:
+    """The 30-second time step `code` belongs to (now, or one step either side for clock drift),
+    or None when it doesn't match. Callers store the step so each code is accepted only once."""
     normalized = "".join(char for char in code if char.isdigit())
     if len(normalized) != 6:
-        return False
+        return None
     try:
         key = totp_key(secret)
     except (binascii.Error, ValueError):
-        return False
+        return None
     counter = int(time.time() // 30)
     for offset in (-1, 0, 1):
         digest = hmac.new(key, struct.pack(">Q", counter + offset), hashlib.sha1).digest()
@@ -44,8 +46,8 @@ def verify_totp(secret: str, code: str) -> bool:
         value = struct.unpack(">I", digest[dynamic_offset : dynamic_offset + 4])[0] & 0x7FFFFFFF
         expected = f"{value % 1_000_000:06d}"
         if hmac.compare_digest(expected, normalized):
-            return True
-    return False
+            return counter + offset
+    return None
 
 
 def otpauth_uri(email: str, secret: str, issuer: str) -> str:

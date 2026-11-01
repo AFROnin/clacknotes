@@ -14,10 +14,15 @@ class TotpTest(unittest.TestCase):
         secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
         self.assertEqual(auth_security.totp_code(secret, for_time=59), "287082")
 
-    def test_verify_totp_accepts_current_code(self) -> None:
+    def test_totp_step_matches_codes_within_drift_window(self) -> None:
         secret = auth_security.generate_totp_secret()
-        self.assertTrue(auth_security.verify_totp(secret, auth_security.totp_code(secret)))
-        self.assertFalse(auth_security.verify_totp(secret, "000000"))
+        step = 1_000_000_000 // 30
+        with patch.object(auth_security.time, "time", return_value=1_000_000_000):
+            for offset in (-1, 0, 1):
+                code = auth_security.totp_code(secret, step + offset)
+                self.assertEqual(auth_security.totp_step(secret, code), step + offset)
+            self.assertIsNone(auth_security.totp_step(secret, auth_security.totp_code(secret, step - 2)))
+            self.assertIsNone(auth_security.totp_step(secret, "12345"))
 
     def test_qr_svg_returns_svg_markup(self) -> None:
         svg = auth_security.qr_svg("otpauth://totp/Clack%20Notes:test@example.com?secret=ABC")

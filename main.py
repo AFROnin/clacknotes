@@ -19,7 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, EmailStr, Field
 
 import db
-from auth_security import generate_totp_secret, otpauth_uri, qr_svg, verify_totp
+from auth_security import generate_totp_secret, otpauth_uri, qr_svg, totp_step
 
 
 ROOT = Path(__file__).resolve().parent
@@ -301,6 +301,16 @@ def setup(auth: AuthInput, response: Response, request: Request) -> dict[str, An
     return make_session(user, response, request)
 
 
+def totp_error(user_id: int, secret: str | None, code: str) -> str | None:
+    """None when `code` is valid and not used before (it is then marked used), else the reason."""
+    step = totp_step(secret or "", code)
+    if step is None:
+        return "invalid authenticator code"
+    if not db.claim_totp_step(user_id, step):
+        return "authenticator code already used, wait for the next one"
+    return None
+
+
 @app.post("/api/auth/login")
 def login(auth: AuthInput, response: Response, request: Request) -> dict[str, Any]:
     check_auth_rate_limit(request, str(auth.email))
@@ -312,9 +322,10 @@ def login(auth: AuthInput, response: Response, request: Request) -> dict[str, An
         if not auth.totp_code:
             record_auth_failure(request, str(auth.email))
             raise HTTPException(status_code=401, detail="totp required")
-        if not verify_totp(user["totp_secret"], auth.totp_code):
+        error = totp_error(user["id"], user["totp_secret"], auth.totp_code)
+        if error:
             record_auth_failure(request, str(auth.email))
-            raise HTTPException(status_code=401, detail="invalid authenticator code")
+            raise HTTPException(status_code=401, detail=error)
     clear_auth_failures(request, str(auth.email))
     return make_session(user, response, request)
 
@@ -371,8 +382,9 @@ def totp_enable(payload: TotpCodeInput, user: UserDep, _: CsrfDep) -> dict[str, 
     stored = db.get_user_with_password(user["email"])
     if not stored or not stored.get("totp_secret"):
         raise HTTPException(status_code=400, detail="totp setup required")
-    if not verify_totp(stored["totp_secret"], payload.code):
-        raise HTTPException(status_code=400, detail="invalid authenticator code")
+    error = totp_error(user["id"], stored["totp_secret"], payload.code)
+    if error:
+        raise HTTPException(status_code=400, detail=error)
     enabled = db.enable_user_totp(user["id"])
     if not enabled:
         raise HTTPException(status_code=400, detail="totp setup required")
@@ -384,8 +396,10 @@ def totp_disable(payload: TotpDisableInput, user: UserDep, _: CsrfDep) -> dict[s
     stored = db.get_user_with_password(user["email"])
     if not stored or not verify_password(payload.password, stored["password_hash"]):
         raise HTTPException(status_code=400, detail="invalid password")
-    if stored["totp_enabled"] and not verify_totp(stored["totp_secret"], payload.code or ""):
-        raise HTTPException(status_code=400, detail="invalid authenticator code")
+    if stored["totp_enabled"]:
+        error = totp_error(user["id"], stored["totp_secret"], payload.code or "")
+        if error:
+            raise HTTPException(status_code=400, detail=error)
     disabled = db.disable_user_totp(user["id"])
     if not disabled:
         raise HTTPException(status_code=404, detail="user not found")

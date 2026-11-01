@@ -342,7 +342,8 @@ def init_db() -> None:
               updated_at TEXT NOT NULL,
               last_login_at TEXT,
               totp_secret TEXT,
-              totp_enabled_at TEXT
+              totp_enabled_at TEXT,
+              totp_last_step INTEGER
             )
             """
         )
@@ -351,6 +352,8 @@ def init_db() -> None:
             conn.execute("ALTER TABLE users ADD COLUMN totp_secret TEXT")
         if "totp_enabled_at" not in user_columns:
             conn.execute("ALTER TABLE users ADD COLUMN totp_enabled_at TEXT")
+        if "totp_last_step" not in user_columns:
+            conn.execute("ALTER TABLE users ADD COLUMN totp_last_step INTEGER")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)")
         conn.execute(
             """
@@ -609,9 +612,23 @@ def get_user_with_password(email: str) -> dict[str, Any] | None:
 def set_user_totp_secret(user_id: int, secret: str) -> None:
     with connect() as conn:
         conn.execute(
-            "UPDATE users SET totp_secret = ?, totp_enabled_at = NULL, updated_at = ? WHERE id = ?",
+            "UPDATE users SET totp_secret = ?, totp_enabled_at = NULL, totp_last_step = NULL, updated_at = ? WHERE id = ?",
             (secret, now(), user_id),
         )
+
+
+def claim_totp_step(user_id: int, step: int) -> bool:
+    """Marks an authenticator code's time step as used. False when this step or a later one was
+    already used, so a code (seen over a shoulder, or captured) can't be replayed within its window."""
+    with connect() as conn:
+        cursor = conn.execute(
+            """
+            UPDATE users SET totp_last_step = ?
+            WHERE id = ? AND (totp_last_step IS NULL OR totp_last_step < ?)
+            """,
+            (step, user_id, step),
+        )
+        return cursor.rowcount == 1
 
 
 def enable_user_totp(user_id: int) -> dict[str, Any] | None:
@@ -634,7 +651,7 @@ def disable_user_totp(user_id: int) -> dict[str, Any] | None:
     timestamp = now()
     with connect() as conn:
         conn.execute(
-            "UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, updated_at = ? WHERE id = ?",
+            "UPDATE users SET totp_secret = NULL, totp_enabled_at = NULL, totp_last_step = NULL, updated_at = ? WHERE id = ?",
             (timestamp, user_id),
         )
     return get_user(user_id)
