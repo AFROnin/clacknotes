@@ -1069,6 +1069,31 @@ function caretCoordinates(textarea, position = textarea.selectionStart) {
   return coordinates;
 }
 
+// Phones: the on-screen keyboard covers the bottom of the page. The app is sized to the part that is
+// still visible (--viewport-height), and the caret's line is scrolled up above the keyboard.
+function fitAppToViewport() {
+  const viewport = window.visualViewport;
+  // Pinch zoom also shrinks the visual viewport; only follow it at normal zoom.
+  if (!viewport || Math.abs(viewport.scale - 1) > 0.01) return;
+  document.documentElement.style.setProperty("--viewport-height", `${Math.round(viewport.height)}px`);
+  // iOS pans the page to the focused field while the keyboard opens; the app now fits, so undo that.
+  if (window.scrollY) window.scrollTo(0, 0);
+  keepCaretAboveKeyboard();
+}
+
+function keepCaretAboveKeyboard() {
+  if (document.activeElement !== el.body) return;
+  const viewport = window.visualViewport;
+  const box = el.body.getBoundingClientRect();
+  const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  const visibleHeight = Math.min(box.bottom, visibleBottom) - box.top;
+  const computed = window.getComputedStyle(el.body);
+  const lineHeight = Number.parseFloat(computed.lineHeight) || (Number.parseFloat(computed.fontSize) || DEFAULT_FONT_SIZE) * 1.65;
+  // Half a line of room below the caret's line, so it isn't flush against the keyboard.
+  const caretBottom = caretCoordinates(el.body, el.body.selectionEnd).top + lineHeight * 1.5;
+  if (caretBottom > visibleHeight) el.body.scrollTop += caretBottom - visibleHeight;
+}
+
 function updateEditorCursor() {
   const cursorType = normalizeCursorType(state.settings?.cursor_type);
   if (
@@ -3768,6 +3793,9 @@ document.addEventListener("visibilitychange", () => {
   syncNow();
 });
 window.addEventListener("pagehide", () => flushAutosave().catch(() => null));
+window.visualViewport?.addEventListener("resize", fitAppToViewport);
+window.visualViewport?.addEventListener("scroll", fitAppToViewport);
+fitAppToViewport();
 document.addEventListener("pointerdown", (event) => {
   if (!el.profileMenu.hidden && !el.profileShell.contains(event.target)) hideProfileMenu();
 });
