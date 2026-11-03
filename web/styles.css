@@ -2956,3 +2956,84 @@ textarea {
     transform: translateY(100%);
   }
 }
+
+/* Design "Boxes": the sidebar, the editor and the preview are rounded boxes on the toolbar's
+   background, with gaps instead of separator lines. The toolbar itself stays flat. The gaps are
+   the resizer columns (6px), so dragging still works on them. */
+:root[data-design="boxes"] {
+  --box-gap: 6px;
+  --box-radius: 10px;
+}
+
+:root[data-design="boxes"] .app {
+  padding: var(--box-gap);
+  background: var(--panel);
+}
+
+/* Collapsed, the resizer column is normally 0 wide; keep the gap between the boxes. */
+:root[data-design="boxes"] .app.sidebar-collapsed {
+  grid-template-columns: var(--sidebar-collapsed-width) var(--box-gap) minmax(0, 1fr);
+}
+
+:root[data-design="boxes"] .app.sidebar-collapsed .sidebar-resizer {
+  pointer-events: none;
+}
+
+:root[data-design="boxes"] .app.zen-mode {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-design="boxes"] .sidebar {
+  border: 1px solid var(--border);
+  border-radius: var(--box-radius);
+}
+
+:root[data-design="boxes"] .sidebar-resizer {
+  background: transparent;
+}
+
+:root[data-design="boxes"] .sidebar-resizer::before {
+  margin-top: 0;
+  height: 100%;
+}
+
+:root[data-design="boxes"] .toolbar {
+  border-bottom: 0;
+  background: transparent;
+}
+
+:root[data-design="boxes"] .editor-grid::before {
+  display: none;
+}
+
+:root[data-design="boxes"] .editor-pane {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--box-radius);
+}
+
+/* The preview is a box where it is a column next to the editor; on tablets and phones it stays a sheet. */
+@media (min-width: 961px) {
+  :root[data-design="boxes"] .preview {
+    border: 1px solid var(--border);
+    border-radius: var(--box-radius);
+  }
+
+  :root[data-design="boxes"] .preview-resizer {
+    background: transparent;
+  }
+}
+
+/* Phones: the editor is a box below the toolbar; the sidebar drawer keeps its usual look. */
+@media (max-width: 560px) {
+  :root[data-design="boxes"] .app,
+  :root[data-design="boxes"] .app.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--box-gap) var(--box-gap);
+  }
+
+  :root[data-design="boxes"] .sidebar {
+    border: 0;
+    border-radius: 0;
+  }
+}
