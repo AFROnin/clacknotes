@@ -2983,9 +2983,26 @@ textarea {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The logo and name sit on the background like the toolbar; the box starts below them, level
+   with the editor's box. */
 :root[data-design="boxes"] .sidebar {
+  isolation: isolate;
+  background: transparent;
+}
+
+:root[data-design="boxes"] .sidebar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--top-bar-height) 0 0;
   border: 1px solid var(--border);
   border-radius: var(--box-radius);
+  background: var(--panel);
+  pointer-events: none;
+}
+
+:root[data-design="boxes"] .brand {
+  border-bottom: 0;
 }
 
 :root[data-design="boxes"] .sidebar-resizer {
@@ -3033,7 +3050,14 @@ textarea {
   }
 
   :root[data-design="boxes"] .sidebar {
-    border: 0;
-    border-radius: 0;
+    background: var(--panel);
+  }
+
+  :root[data-design="boxes"] .sidebar::before {
+    display: none;
+  }
+
+  :root[data-design="boxes"] .brand {
+    border-bottom: 1px solid var(--border);
   }
 }
