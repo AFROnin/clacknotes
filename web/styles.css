@@ -679,12 +679,14 @@ button:disabled {
 
 .note-list {
   flex: 1;
-  display: grid;
-  align-content: start;
-  /* Keeps the selected and hovered rows' outlines apart. */
-  gap: 4px;
   overflow: auto;
   padding: 0 8px 12px;
+}
+
+/* Keeps the selected and hovered rows' outlines apart. A margin, not a grid gap: as grid items the
+   rows shrink to their min-height and the tag pills get cut off. */
+.note-row + .note-row {
+  margin-top: 4px;
 }
 
 .note-row {
