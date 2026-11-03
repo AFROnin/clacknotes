@@ -679,6 +679,10 @@ button:disabled {
 
 .note-list {
   flex: 1;
+  display: grid;
+  align-content: start;
+  /* Keeps the selected and hovered rows' outlines apart. */
+  gap: 4px;
   overflow: auto;
   padding: 0 8px 12px;
 }
