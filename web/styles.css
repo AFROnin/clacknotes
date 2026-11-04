@@ -3005,6 +3005,80 @@ textarea {
   border-bottom: 0;
 }
 
+/* Note list scrollbar: hidden until the pointer is over the sidebar, then only a thin, light
+   thumb along the box's edge, no track. Its space stays reserved, so rows don't shift. */
+:root[data-design="boxes"] .note-list {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+:root[data-design="boxes"] .sidebar:hover .note-list {
+  scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent;
+}
+
+/* Chrome and Safari: their own scrollbar styling instead, which (unlike scrollbar-color) drops
+   the arrow buttons and puts the thumb right next to the box's line. */
+@supports selector(::-webkit-scrollbar) {
+  :root[data-design="boxes"] .note-list,
+  :root[data-design="boxes"] .sidebar:hover .note-list {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+
+  :root[data-design="boxes"] .note-list::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  :root[data-design="boxes"] .note-list::-webkit-scrollbar-track,
+  :root[data-design="boxes"] .note-list::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  :root[data-design="boxes"] .note-list::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-right-width: 1px;
+    border-radius: 999px;
+    background: transparent;
+    background-clip: padding-box;
+  }
+
+  :root[data-design="boxes"] .sidebar:hover .note-list::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--text) 32%, transparent);
+  }
+
+  :root[data-design="boxes"] .sidebar:hover .note-list::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--text) 48%, transparent);
+  }
+}
+
+/* Collapse button: inside the box at the end of the Profile row, instead of on the edge, where
+   it would run into the editor's box. */
+:root[data-design="boxes"] .sidebar-toggle {
+  right: 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design="boxes"] .sidebar-toggle:hover,
+:root[data-design="boxes"] .sidebar-toggle:focus-visible {
+  background: var(--panel-2);
+}
+
+:root[data-design="boxes"] .sidebar-footer {
+  padding-right: 46px;
+}
+
+/* Collapsed: the button sits centred above the profile icon. */
+:root[data-design="boxes"] .app.sidebar-collapsed .sidebar-footer {
+  padding: 42px 8px 8px;
+}
+
+:root[data-design="boxes"] .app.sidebar-collapsed .sidebar-toggle {
+  right: calc(50% - 14px);
+  bottom: 52px;
+}
+
 :root[data-design="boxes"] .sidebar-resizer {
   background: transparent;
 }
