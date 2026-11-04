@@ -2990,6 +2990,16 @@ textarea {
   background: transparent;
 }
 
+/* "isolation" keeps the box behind the sidebar's contents, but also keeps the profile menu's
+   z-index inside the sidebar. Collapsed, that menu opens over the editor, so the sidebar as a
+   whole sits above the editor (whose layers go up to 4), below sheets and modals (40+).
+   Phones keep the drawer's own z-index. */
+@media (min-width: 561px) {
+  :root[data-design="boxes"] .sidebar {
+    z-index: 10;
+  }
+}
+
 :root[data-design="boxes"] .sidebar::before {
   content: "";
   position: absolute;
