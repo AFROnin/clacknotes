@@ -1,4 +1,6 @@
 const state = {
+  settingsSection: "appearance",
+  settingsSectionsLoaded: new Set(),
   notes: [],
   selected: null,
   dirty: false,
@@ -88,6 +90,9 @@ const el = {
   settingsClose: document.querySelector("#settings-close"),
   settingsNavButtons: document.querySelectorAll(".settings-nav-button"),
   settingsSections: document.querySelectorAll(".settings-section"),
+  settingsLayout: document.querySelector(".settings-layout"),
+  settingsSearch: document.querySelector("#settings-search-input"),
+  settingsSearchEmpty: document.querySelector("#settings-search-empty"),
   adminSectionButton: document.querySelector("#admin-section-button"),
   usersSectionButton: document.querySelector("#users-section-button"),
   theme: document.querySelector("#theme-select"),
@@ -1724,6 +1729,7 @@ function enableThemePreview(select) {
 }
 
 function showSettingsSection(section) {
+  state.settingsSection = section;
   for (const button of el.settingsNavButtons) {
     const active = button.dataset.settingsSection === section;
     button.classList.toggle("active", active);
@@ -1733,6 +1739,106 @@ function showSettingsSection(section) {
     panel.hidden = panel.id !== `settings-section-${section}`;
     panel.classList.toggle("active", !panel.hidden);
   }
+}
+
+const SETTINGS_SECTION_LOADERS = {
+  admin: () => loadAdmin(),
+  users: () => loadUsers(),
+  security: () => loadTotpStatus(),
+};
+
+function loadSettingsSection(section) {
+  SETTINGS_SECTION_LOADERS[section]?.().catch((error) => setError(error.message));
+}
+
+// The words a settings row is found by: its own label text (not the values of its controls),
+// or for a shortcut row its description and keys.
+function settingsItemText(item) {
+  if (item.classList.contains("shortcut-row")) {
+    return [...item.children].map((child) => child.textContent).join(" ");
+  }
+  return [...item.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent)
+    .join(" ");
+}
+
+// Hidden by the app itself (the custom font row, the 2FA setup panel, ...) between item and group.
+function hiddenWithin(item, group) {
+  for (let node = item; node && node !== group; node = node.parentElement) {
+    if (node.hidden) return true;
+  }
+  return false;
+}
+
+function clearSettingsSearch() {
+  if (!el.settingsSearch.value) return;
+  el.settingsSearch.value = "";
+  applySettingsSearch();
+}
+
+// Filters every section at once: a group whose section name, heading or keywords match shows in full,
+// otherwise only its rows that match. Every word typed has to be found somewhere.
+function applySettingsSearch() {
+  const query = el.settingsSearch.value.trim();
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const searching = words.length > 0;
+  el.settingsLayout.classList.toggle("searching", searching);
+  for (const node of el.settingsLayout.querySelectorAll(".search-miss, .search-match")) {
+    node.classList.remove("search-miss", "search-match");
+  }
+  if (!searching) {
+    el.settingsSearchEmpty.hidden = true;
+    showSettingsSection(state.settingsSection || "appearance");
+    return;
+  }
+
+  const matches = (text) => {
+    const haystack = text.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  };
+  let sectionsFound = 0;
+  for (const section of el.settingsSections) {
+    const key = section.id.replace("settings-section-", "");
+    const button = [...el.settingsNavButtons].find((item) => item.dataset.settingsSection === key);
+    button?.classList.remove("active");
+    button?.setAttribute("aria-current", "false");
+    let hits = 0;
+    if (button && !button.hidden) {
+      const sectionText = `${button.textContent} ${section.dataset.keywords || ""}`;
+      for (const group of section.querySelectorAll(".settings-group, .shortcut-list")) {
+        const heading = group.querySelector(":scope > h3")?.textContent || "";
+        const groupText = `${sectionText} ${heading} ${group.dataset.keywords || ""}`;
+        if (matches(groupText)) {
+          hits += 1;
+          continue;
+        }
+        const found = [...group.querySelectorAll("label, .shortcut-row")].filter(
+          (item) => !hiddenWithin(item, group) && matches(`${groupText} ${settingsItemText(item)}`),
+        );
+        if (!found.length) {
+          group.classList.add("search-miss");
+          continue;
+        }
+        hits += found.length;
+        for (const child of group.children) {
+          if (child.tagName !== "H3" && !found.some((item) => child.contains(item))) child.classList.add("search-miss");
+        }
+      }
+    }
+    section.hidden = hits === 0;
+    section.classList.toggle("active", hits > 0);
+    if (!hits) continue;
+    sectionsFound += 1;
+    button.classList.add("search-match");
+    // Show current values (2FA status, signup switch, ...) for sections that load them on open.
+    if (!state.settingsSectionsLoaded.has(key)) {
+      state.settingsSectionsLoaded.add(key);
+      loadSettingsSection(key);
+    }
+  }
+  el.settingsSearchEmpty.hidden = sectionsFound > 0;
+  el.settingsSearchEmpty.textContent = sectionsFound ? "" : `No settings match "${query}".`;
 }
 
 function markDirty() {
@@ -2146,6 +2252,9 @@ function hideNoteHoverCard() {
 
 function openSettingsModal() {
   hideProfileMenu();
+  state.settingsSectionsLoaded = new Set();
+  el.settingsSearch.value = "";
+  applySettingsSearch();
   showSettingsSection("appearance");
   el.settingsModal.hidden = false;
 }
@@ -3621,16 +3730,14 @@ el.settingsModal.addEventListener("click", (event) => {
 });
 for (const button of el.settingsNavButtons) {
   button.addEventListener("click", () => {
-    showSettingsSection(button.dataset.settingsSection);
-    if (button.dataset.settingsSection === "admin") {
-      loadAdmin().catch((error) => setError(error.message));
-    } else if (button.dataset.settingsSection === "users") {
-      loadUsers().catch((error) => setError(error.message));
-    } else if (button.dataset.settingsSection === "security") {
-      loadTotpStatus().catch((error) => setError(error.message));
-    }
+    const section = button.dataset.settingsSection;
+    state.settingsSection = section;
+    clearSettingsSearch();
+    showSettingsSection(section);
+    loadSettingsSection(section);
   });
 }
+el.settingsSearch.addEventListener("input", applySettingsSearch);
 el.deleteModal.addEventListener("click", (event) => {
   if (event.target === el.deleteModal) closeDeleteModal();
 });
@@ -3654,6 +3761,8 @@ window.addEventListener("keydown", (event) => {
     closeDeleteModal();
   } else if (!el.shareModal.hidden) {
     closeShareModal();
+  } else if (!el.settingsModal.hidden && el.settingsSearch.value) {
+    clearSettingsSearch();
   } else if (!el.settingsModal.hidden) {
     el.settingsModal.hidden = true;
   } else if (!el.profileMenu.hidden) {

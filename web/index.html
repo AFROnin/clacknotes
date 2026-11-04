@@ -8,7 +8,7 @@
     <!-- Home screen icons: round for Android shortcuts, plus an adaptive version the launcher shapes itself. -->
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/styles.css?v=85" />
+    <link rel="stylesheet" href="/styles.css?v=86" />
   </head>
   <body>
     <section id="auth-screen" class="auth-screen">
@@ -229,17 +229,60 @@
 
         <div class="settings-layout">
           <nav class="settings-nav" aria-label="Settings sections">
-            <button class="settings-nav-button active" data-settings-section="appearance" type="button">Appearance</button>
-            <button class="settings-nav-button" data-settings-section="shortcuts" type="button">Shortcuts</button>
-            <button class="settings-nav-button" data-settings-section="security" type="button">Security</button>
-            <button id="admin-section-button" class="settings-nav-button" data-settings-section="admin" type="button" hidden>Admin</button>
-            <button id="users-section-button" class="settings-nav-button" data-settings-section="users" type="button" hidden>Users</button>
+            <label class="settings-search">
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m20 20-4.4-4.4" />
+              </svg>
+              <input id="settings-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search settings" />
+            </label>
+            <button class="settings-nav-button active" data-settings-section="appearance" type="button">
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3.5a8.5 8.5 0 0 0 0 17c1 0 1.6-.7 1.6-1.6 0-.5-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6h1.9a4.6 4.6 0 0 0 4.6-4.6c0-3.8-3.8-6.9-8.7-6.9Z" />
+                <path class="icon-dot" d="M7.6 11.2h.01M9.7 7.7h.01M14 7.4h.01" />
+              </svg>
+              <span>Appearance</span>
+            </button>
+            <button class="settings-nav-button" data-settings-section="shortcuts" type="button">
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="3" y="6" width="18" height="12" rx="2.5" />
+                <path class="icon-dot" d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01" />
+                <path d="M8 14.2h8" />
+              </svg>
+              <span>Shortcuts</span>
+            </button>
+            <button class="settings-nav-button" data-settings-section="security" type="button">
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3.2 5.2 6v5.2c0 4.3 2.8 7.8 6.8 9.6 4-1.8 6.8-5.3 6.8-9.6V6L12 3.2Z" />
+                <path d="m9.2 12 2 2 3.8-3.8" />
+              </svg>
+              <span>Security</span>
+            </button>
+            <div class="settings-nav-divider" aria-hidden="true"></div>
+            <button id="admin-section-button" class="settings-nav-button" data-settings-section="admin" type="button" hidden>
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11 16.5h9" />
+                <circle cx="15.3" cy="7.5" r="2.2" />
+                <circle cx="8.8" cy="16.5" r="2.2" />
+              </svg>
+              <span>Admin</span>
+            </button>
+            <button id="users-section-button" class="settings-nav-button" data-settings-section="users" type="button" hidden>
+              <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="9.5" cy="8.5" r="3.2" />
+                <path d="M3.8 19c.6-3 2.8-4.9 5.7-4.9s5.1 1.9 5.7 4.9" />
+                <path d="M15.6 5.6a3.2 3.2 0 0 1 0 5.8" />
+                <path d="M17.6 14.6c1.4.7 2.3 2.2 2.6 4.4" />
+              </svg>
+              <span>Users</span>
+            </button>
             <p id="build-info" class="build-info"></p>
           </nav>
 
           <div class="settings-content">
             <section id="settings-section-appearance" class="settings-section settings-columns active">
-              <div class="settings-group theme-group" aria-label="Theme">
+              <h2 class="settings-section-title">Appearance</h2>
+              <div class="settings-group theme-group" aria-label="Theme" data-keywords="colour color dark light mode night day sunrise sunset schedule automatic">
                 <h3>Theme</h3>
                 <label>
                   Current theme
@@ -304,7 +347,7 @@
                 </div>
               </div>
 
-              <div class="settings-group editor-group" aria-label="Editor">
+              <div class="settings-group editor-group" aria-label="Editor" data-keywords="text typeface caret">
                 <h3>Editor</h3>
                 <label>
                   Font
@@ -362,7 +405,7 @@
                 </div>
               </div>
 
-              <div class="settings-group writing-group" aria-label="Writing">
+              <div class="settings-group writing-group" aria-label="Writing" data-keywords="typing">
                 <h3>Writing</h3>
                 <label class="toggle-row">
                   <input id="editor-line-numbers-input" type="checkbox" />
@@ -382,7 +425,8 @@
               </div>
             </section>
 
-            <section id="settings-section-shortcuts" class="settings-section" hidden>
+            <section id="settings-section-shortcuts" class="settings-section" data-keywords="keyboard keys hotkeys keybindings" hidden>
+              <h2 class="settings-section-title">Shortcuts</h2>
               <div class="shortcut-list" aria-label="Keyboard shortcuts">
                 <div class="shortcut-row">
                   <span>Focus editor from title</span>
@@ -419,7 +463,8 @@
               </div>
             </section>
 
-            <section id="settings-section-security" class="settings-section" hidden>
+            <section id="settings-section-security" class="settings-section" data-keywords="2fa totp otp two-factor authenticator login sign in password" hidden>
+              <h2 class="settings-section-title">Security</h2>
               <div class="settings-group">
                 <h3>Two-factor authentication</h3>
                 <p id="totp-status" class="settings-note">Authenticator app not enabled.</p>
@@ -463,7 +508,8 @@
               </div>
             </section>
 
-            <section id="settings-section-admin" class="settings-section" hidden>
+            <section id="settings-section-admin" class="settings-section" data-keywords="sign up register invitation" hidden>
+              <h2 class="settings-section-title">Admin</h2>
               <div class="settings-group">
                 <h3>Signup</h3>
                 <label class="toggle-row">
@@ -492,12 +538,14 @@
               </div>
             </section>
 
-            <section id="settings-section-users" class="settings-section" hidden>
+            <section id="settings-section-users" class="settings-section" data-keywords="accounts members people" hidden>
+              <h2 class="settings-section-title">Users</h2>
               <div class="settings-group">
                 <h3>Users</h3>
                 <div id="user-list" class="admin-list"></div>
               </div>
             </section>
+            <p id="settings-search-empty" class="settings-note settings-search-empty" hidden></p>
           </div>
         </div>
       </div>
@@ -552,7 +600,7 @@
 
     <script src="/merge.js?v=1"></script>
     <script src="/sun.js?v=1"></script>
-    <script src="/app.js?v=80"></script>
+    <script src="/app.js?v=81"></script>
     <script src="/console-typewriter.js?v=56"></script>
   </body>
 </html>

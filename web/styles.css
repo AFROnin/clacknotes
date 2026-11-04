@@ -2213,7 +2213,9 @@ textarea {
 }
 
 .settings-nav-button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   min-height: 38px;
   padding: 0 10px;
@@ -2228,6 +2230,109 @@ textarea {
 .settings-nav-button.active {
   border-color: var(--border);
   background: var(--panel);
+}
+
+.settings-nav-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-nav-icon .icon-dot {
+  stroke-width: 2.6;
+}
+
+.settings-nav-button .settings-nav-icon {
+  color: var(--muted);
+}
+
+.settings-nav-button:hover .settings-nav-icon,
+.settings-nav-button.active .settings-nav-icon {
+  color: var(--text);
+}
+
+/* Beats ".modal-panel label" and ".modal-panel input", which style the form fields in the content pane. */
+.settings-nav .settings-search {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.settings-nav .settings-search:focus-within {
+  border-color: var(--accent);
+}
+
+.settings-nav .settings-search input {
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+}
+
+/* Between your own sections and the admin ones; only admins see the latter. */
+.settings-nav-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border);
+}
+
+.settings-nav-divider:has(+ .settings-nav-button[hidden]) {
+  display: none;
+}
+
+/* While searching, sections without a match are dimmed in the side panel. */
+.settings-layout.searching .settings-nav-button:not(.search-match) {
+  opacity: 0.45;
+}
+
+/* Section names only show while searching, when several sections are listed at once. */
+.settings-section-title {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-layout.searching .settings-section-title {
+  display: block;
+}
+
+.settings-layout.searching .settings-section:not([hidden]) ~ .settings-section:not([hidden]) {
+  margin-top: 22px;
+}
+
+/* One column while searching: the two-column Appearance layout would leave gaps for hidden groups. */
+.settings-layout.searching .settings-columns {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+}
+
+.settings-layout.searching .settings-columns > * {
+  grid-area: auto;
+}
+
+.search-miss {
+  display: none !important;
+}
+
+.settings-search-empty {
+  padding: 8px 2px;
 }
 
 .settings-content {
@@ -2893,6 +2998,16 @@ textarea {
     width: auto;
     min-height: 34px;
     padding: 0 12px;
+    gap: 8px;
+  }
+
+  .settings-nav .settings-search {
+    flex-basis: 100%;
+    margin-bottom: 0;
+  }
+
+  .settings-nav-divider {
+    display: none;
   }
 
   .settings-content {
