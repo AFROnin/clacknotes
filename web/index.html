@@ -8,7 +8,7 @@
     <!-- Home screen icons: round for Android shortcuts, plus an adaptive version the launcher shapes itself. -->
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/styles.css?v=86" />
+    <link rel="stylesheet" href="/styles.css?v=87" />
   </head>
   <body>
     <section id="auth-screen" class="auth-screen">
@@ -222,9 +222,21 @@
 
     <section id="settings-modal" class="modal" hidden>
       <div class="modal-panel">
-        <header>
-          <h2>Settings</h2>
-          <button id="settings-close" class="icon-button" title="Close">✓</button>
+        <header class="settings-header">
+          <button id="settings-back" class="icon-button settings-header-button settings-back" type="button" title="All settings" aria-label="Back to all settings">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m14.5 6-6 6 6 6" />
+            </svg>
+          </button>
+          <h2>
+            <span class="settings-title-main">Settings</span>
+            <span id="settings-title-section" class="settings-title-section"></span>
+          </h2>
+          <button id="settings-close" class="icon-button settings-header-button" type="button" title="Close" aria-label="Close settings">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+            </svg>
+          </button>
         </header>
 
         <div class="settings-layout">
@@ -600,7 +612,7 @@
 
     <script src="/merge.js?v=1"></script>
     <script src="/sun.js?v=1"></script>
-    <script src="/app.js?v=81"></script>
+    <script src="/app.js?v=82"></script>
     <script src="/console-typewriter.js?v=56"></script>
   </body>
 </html>

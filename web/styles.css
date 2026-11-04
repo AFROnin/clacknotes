@@ -2168,8 +2168,54 @@ textarea {
 
 #settings-modal .modal-panel {
   grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
   width: min(1080px, 100%);
   height: min(820px, calc(100dvh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Settings header: title on the left, close on the right, a line below. */
+#settings-modal .settings-header {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 10px 8px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+#settings-modal .settings-header h2 {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-header-button {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+}
+
+.settings-header-button:hover {
+  color: var(--text);
+  background: var(--settings-hover);
+}
+
+.settings-header-button .settings-nav-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* The back button and the section name in the title are for phones (see the 560px block). */
+.settings-back,
+.settings-title-section {
+  display: none;
 }
 
 .modal-panel header {
@@ -2194,22 +2240,27 @@ textarea {
   color: var(--muted);
 }
 
+#settings-modal {
+  /* Row hover and the selected section: a tint of the text colour, so it suits every theme. */
+  --settings-hover: color-mix(in srgb, var(--text) 8%, transparent);
+  --settings-line: color-mix(in srgb, var(--border) 75%, transparent);
+}
+
 .settings-layout {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
 }
 
 .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 12px 12px;
   border-right: 1px solid var(--border);
-  background: var(--panel-2);
 }
 
 .settings-nav-button {
@@ -2217,9 +2268,9 @@ textarea {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 10px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 6px;
   color: var(--text);
   background: transparent;
@@ -2228,8 +2279,7 @@ textarea {
 
 .settings-nav-button:hover,
 .settings-nav-button.active {
-  border-color: var(--border);
-  background: var(--panel);
+  background: var(--settings-hover);
 }
 
 .settings-nav-icon {
@@ -2262,7 +2312,7 @@ textarea {
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -2314,17 +2364,7 @@ textarea {
 }
 
 .settings-layout.searching .settings-section:not([hidden]) ~ .settings-section:not([hidden]) {
-  margin-top: 22px;
-}
-
-/* One column while searching: the two-column Appearance layout would leave gaps for hidden groups. */
-.settings-layout.searching .settings-columns {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: none;
-}
-
-.settings-layout.searching .settings-columns > * {
-  grid-area: auto;
+  margin-top: 36px;
 }
 
 .search-miss {
@@ -2338,7 +2378,7 @@ textarea {
 .settings-content {
   min-height: 0;
   overflow: auto;
-  padding: 16px;
+  padding: 18px 28px 32px;
   /* Layouts below follow the width of this pane, not the window (see @container settings). */
   container: settings / inline-size;
 }
@@ -2348,45 +2388,91 @@ textarea {
   min-width: 0;
 }
 
-/* Appearance on wide panes: Theme and Writing on the left, Editor on the right. */
-@container settings (min-width: 700px) {
-  .settings-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "theme editor"
-      "writing editor";
-    align-items: start;
-  }
-
-  .theme-group {
-    grid-area: theme;
-  }
-
-  .editor-group {
-    grid-area: editor;
-  }
-
-  .writing-group {
-    grid-area: writing;
-  }
-}
-
 .settings-section {
   display: grid;
-  gap: 18px;
+  align-content: start;
+  gap: 32px;
+  max-width: 760px;
 }
 
 .settings-section[hidden] {
   display: none;
 }
 
+/* A group is a heading over a list of rows, no box around it. */
 .settings-group {
   display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--panel-2) 40%, transparent);
+}
+
+.settings-group > h3 {
+  padding-bottom: 6px;
+  font-size: 15px;
+}
+
+/*
+ * One setting per row: its name on the left, the control on the right, a thin line between rows.
+ * The two-up grids (day and night theme, cursor and tag pills) are flattened into rows too.
+ */
+.schedule-grid {
+  display: contents;
+}
+
+.settings-group > label,
+.schedule-grid > label {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 8px 0;
+  border-top: 1px solid var(--settings-line);
+  color: var(--text);
+}
+
+.settings-group > h3 + label {
+  border-top: 0;
+}
+
+.settings-group > .toggle-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* The checkbox comes first in the markup; show it on the right like the other controls. */
+.settings-group > .toggle-row input {
+  order: 2;
+}
+
+.settings-group > .settings-note,
+.schedule-sun .settings-note {
+  padding-bottom: 12px;
+  font-size: 13px;
+}
+
+/* Blocks that are more than one control: latitude and longitude, 2FA, invites, user list. */
+.schedule-sun,
+.settings-group > .security-actions,
+.settings-group > .totp-panel,
+.settings-group > .admin-inline,
+.settings-group > .admin-list {
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--settings-line);
+}
+
+.settings-group > h3 + * {
+  border-top: 0;
+}
+
+.schedule-location label {
+  color: var(--muted);
+}
+
+/* Narrow panes (phones, small windows): the control goes below its name. */
+@container settings (max-width: 520px) {
+  .settings-group > label:not(.toggle-row),
+  .schedule-grid > label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 0;
+  }
 }
 
 .settings-note {
@@ -2461,12 +2547,6 @@ textarea {
 
 .totp-uri-row input {
   font-size: 12px;
-}
-
-.schedule-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
 }
 
 .schedule-grid[hidden],
@@ -2615,7 +2695,6 @@ textarea {
 
 .shortcut-list {
   display: grid;
-  gap: 8px;
 }
 
 .shortcut-row {
@@ -2625,11 +2704,13 @@ textarea {
   grid-auto-columns: auto;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
+  min-height: 50px;
+  padding: 8px 0;
+  border-top: 1px solid var(--settings-line);
+}
+
+.shortcut-row:first-child {
+  border-top: 0;
 }
 
 .shortcut-row kbd {
@@ -2966,7 +3047,10 @@ textarea {
   }
 
 
-  /* Settings fill the phone screen; sections become a row of tabs above the content. */
+  /*
+   * Settings fill the phone screen and work like a phone's settings app: first the list of
+   * sections (with the search above it), then a tapped section on its own with a back button.
+   */
   #settings-modal {
     padding: 0;
   }
@@ -2974,65 +3058,96 @@ textarea {
   #settings-modal .modal-panel {
     width: 100%;
     height: var(--viewport-height, 100dvh);
-    gap: 12px;
-    padding: 14px 12px calc(12px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
     border: 0;
     border-radius: 0;
   }
 
-  .settings-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
+  #settings-modal .settings-header {
+    padding-left: 16px;
   }
 
-  .settings-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
+  #settings-modal:has(.section-open) .settings-header {
+    padding-left: 6px;
   }
 
-  .settings-nav-button {
-    width: auto;
-    min-height: 34px;
-    padding: 0 12px;
-    gap: 8px;
+  #settings-modal:has(.section-open) .settings-back {
+    display: inline-grid;
   }
 
-  .settings-nav .settings-search {
-    flex-basis: 100%;
-    margin-bottom: 0;
-  }
-
-  .settings-nav-divider {
+  #settings-modal:has(.section-open) .settings-title-main {
     display: none;
   }
 
-  .settings-content {
-    padding: 12px;
-  }
-
-  .settings-group {
-    padding: 12px;
-  }
-
-  .build-info {
-    flex-basis: 100%;
-    padding: 2px 4px 0;
-  }
-
-  .build-date {
+  #settings-modal:has(.section-open) .settings-title-section {
     display: inline;
   }
 
-  .build-date::before {
-    content: " · ";
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .schedule-grid {
-    grid-template-columns: 1fr;
+  .settings-nav {
+    padding: 12px 12px 10px;
+    border-right: 0;
+  }
+
+  .settings-nav-button {
+    min-height: 48px;
+    gap: 12px;
+  }
+
+  /* No section is "current" in the list, and a tap leaves :hover stuck; each row gets a chevron instead. */
+  .settings-nav-button.active,
+  .settings-nav-button:hover {
+    background: transparent;
+  }
+
+  .settings-nav-button:active {
+    background: var(--settings-hover);
+  }
+
+  .settings-nav-button::after {
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 auto;
+    border-top: 1.8px solid var(--muted);
+    border-right: 1.8px solid var(--muted);
+    transform: rotate(45deg);
+    content: "";
+  }
+
+  .settings-nav .settings-search input {
+    min-height: 40px;
+  }
+
+  .settings-content {
+    padding: 4px 16px 24px;
+  }
+
+  /* The list screen: no content pane. A section screen: no list. */
+  .settings-layout:not(.section-open):not(.searching) .settings-content,
+  .settings-layout.section-open:not(.searching) .settings-nav {
+    display: none;
+  }
+
+  /* Searching: the search box stays on top, the results replace the list of sections. */
+  .settings-layout.searching {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .settings-layout.searching .settings-nav {
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  .settings-layout.searching .settings-nav > :not(.settings-search) {
+    display: none;
+  }
+
+  .build-info {
+    padding: 10px 10px 2px;
   }
 
   .modal:has(.confirm-panel) {

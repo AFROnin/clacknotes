@@ -88,9 +88,12 @@ const el = {
   logout: document.querySelector("#logout-button"),
   settingsModal: document.querySelector("#settings-modal"),
   settingsClose: document.querySelector("#settings-close"),
+  settingsBack: document.querySelector("#settings-back"),
+  settingsTitleSection: document.querySelector("#settings-title-section"),
   settingsNavButtons: document.querySelectorAll(".settings-nav-button"),
   settingsSections: document.querySelectorAll(".settings-section"),
   settingsLayout: document.querySelector(".settings-layout"),
+  settingsContent: document.querySelector(".settings-content"),
   settingsSearch: document.querySelector("#settings-search-input"),
   settingsSearchEmpty: document.querySelector("#settings-search-empty"),
   adminSectionButton: document.querySelector("#admin-section-button"),
@@ -2253,6 +2256,8 @@ function hideNoteHoverCard() {
 function openSettingsModal() {
   hideProfileMenu();
   state.settingsSectionsLoaded = new Set();
+  // Phones start on the list of sections (desktop shows list and section side by side).
+  el.settingsLayout.classList.remove("section-open");
   el.settingsSearch.value = "";
   applySettingsSearch();
   showSettingsSection("appearance");
@@ -3735,8 +3740,15 @@ for (const button of el.settingsNavButtons) {
     clearSettingsSearch();
     showSettingsSection(section);
     loadSettingsSection(section);
+    // On phones the section replaces the list, with its name in the header and a back button.
+    el.settingsTitleSection.textContent = button.textContent.trim();
+    el.settingsLayout.classList.add("section-open");
+    el.settingsContent.scrollTop = 0;
   });
 }
+el.settingsBack.addEventListener("click", () => {
+  el.settingsLayout.classList.remove("section-open");
+});
 el.settingsSearch.addEventListener("input", applySettingsSearch);
 el.deleteModal.addEventListener("click", (event) => {
   if (event.target === el.deleteModal) closeDeleteModal();
