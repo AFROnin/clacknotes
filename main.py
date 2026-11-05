@@ -60,7 +60,6 @@ class SettingsPatch(BaseModel):
     code_font_size: str | int | None = None
     cursor_type: str | None = None
     tag_pill_style: str | None = None
-    design: str | None = None
     action_icon_style: str | None = None
     editor_line_numbers: bool | str | None = None
     focus_letter_effect: bool | str | None = None

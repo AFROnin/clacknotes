@@ -73,8 +73,6 @@ MIN_CODE_FONT_SIZE = 11
 MAX_CODE_FONT_SIZE = 22
 CURSOR_TYPES = {"bar", "block", "underline"}
 TAG_PILL_STYLES = {"soft", "outline", "solid", "mono"}
-# Page design: thin separator lines, or the sidebar, editor and preview as rounded boxes.
-DESIGNS = {"lines", "boxes"}
 ACTION_ICON_STYLES = {"key-01", "key-03", "key-07", "key-10"}
 # What opens when the app starts: a blank new note, or the note used last (last_note_id).
 START_NOTES = {"new", "last"}
@@ -94,7 +92,6 @@ DEFAULT_SETTINGS = {
     "code_font_size": str(DEFAULT_CODE_FONT_SIZE),
     "cursor_type": "bar",
     "tag_pill_style": "soft",
-    "design": "lines",
     "action_icon_style": "key-01",
     "editor_line_numbers": "true",
     "focus_letter_effect": "false",
@@ -201,11 +198,6 @@ def normalize_cursor_type(cursor_type: str) -> str:
 def normalize_tag_pill_style(style: str) -> str:
     style = style.strip()
     return style if style in TAG_PILL_STYLES else "soft"
-
-
-def normalize_design(design: str) -> str:
-    design = design.strip()
-    return design if design in DESIGNS else "lines"
 
 
 def normalize_action_icon_style(style: str) -> str:
@@ -933,7 +925,6 @@ def get_settings(user_id: int) -> dict[str, str]:
         "code_font_size": normalize_code_font_size(settings.get("code_font_size", DEFAULT_CODE_FONT_SIZE)),
         "cursor_type": normalize_cursor_type(settings.get("cursor_type", "bar")),
         "tag_pill_style": normalize_tag_pill_style(settings.get("tag_pill_style", "soft")),
-        "design": normalize_design(settings.get("design", "lines")),
         "action_icon_style": normalize_action_icon_style(
             settings.get("action_icon_style", "key-01")
         ),
@@ -1001,11 +992,6 @@ def update_settings(user_id: int, patch: dict[str, str | int | bool | None]) -> 
             conn.execute(
                 "INSERT OR REPLACE INTO user_settings (user_id, key, value) VALUES (?, 'tag_pill_style', ?)",
                 (user_id, tag_pill_style),
-            )
-        if "design" in patch and patch["design"] is not None:
-            conn.execute(
-                "INSERT OR REPLACE INTO user_settings (user_id, key, value) VALUES (?, 'design', ?)",
-                (user_id, normalize_design(str(patch["design"]))),
             )
         if "action_icon_style" in patch and patch["action_icon_style"] is not None:
             action_icon_style = normalize_action_icon_style(str(patch["action_icon_style"]))

@@ -121,7 +121,6 @@ const el = {
   codeFontSizeValue: document.querySelector("#code-font-size-value"),
   cursorType: document.querySelector("#cursor-type-input"),
   tagPillStyle: document.querySelector("#tag-pill-style-input"),
-  design: document.querySelector("#design-select"),
   editorLineNumbersInput: document.querySelector("#editor-line-numbers-input"),
   focusLetterEffect: document.querySelector("#focus-letter-effect-input"),
   startNote: document.querySelector("#start-note-input"),
@@ -241,7 +240,6 @@ const THEME_VALUES = new Set(THEME_OPTIONS.map(([value]) => value));
 const FONT_VALUES = new Set([...el.font.options].map((option) => option.value));
 const CURSOR_TYPE_VALUES = new Set([...el.cursorType.options].map((option) => option.value));
 const TAG_PILL_STYLE_VALUES = new Set([...el.tagPillStyle.options].map((option) => option.value));
-const DESIGN_VALUES = new Set([...el.design.options].map((option) => option.value));
 const EDITOR_INDENT = "  ";
 const CODE_LANGUAGE_ALIASES = new Map([
   ["bash", "shell"],
@@ -801,10 +799,6 @@ function normalizeTagPillStyle(style) {
   return TAG_PILL_STYLE_VALUES.has(style) ? style : "soft";
 }
 
-function normalizeDesign(design) {
-  return DESIGN_VALUES.has(design) ? design : "lines";
-}
-
 function normalizeBoolean(value) {
   return value === true || value === "true";
 }
@@ -840,7 +834,6 @@ function normalizeSettings(settings) {
     code_font_size: normalizeCodeFontSize(settings.code_font_size),
     cursor_type: normalizeCursorType(settings.cursor_type),
     tag_pill_style: normalizeTagPillStyle(settings.tag_pill_style),
-    design: normalizeDesign(settings.design),
     editor_line_numbers: normalizeBoolean(settings.editor_line_numbers),
     focus_letter_effect: normalizeBoolean(settings.focus_letter_effect),
     start_note: settings.start_note === "last" ? "last" : "new",
@@ -912,13 +905,6 @@ function applyTagPillStyle(style) {
   const normalized = normalizeTagPillStyle(style);
   document.documentElement.dataset.tagPillStyle = normalized;
   el.tagPillStyle.value = normalized;
-}
-
-// "lines": thin separators between the panels; "boxes": sidebar, editor and preview as rounded boxes.
-function applyDesign(design) {
-  const normalized = normalizeDesign(design);
-  document.documentElement.dataset.design = normalized;
-  el.design.value = normalized;
 }
 
 function applyFocusEffectControls(settings) {
@@ -3047,7 +3033,6 @@ async function loadSettings() {
   applyCodeFontSize(settings.code_font_size);
   applyEditorCursorType(settings.cursor_type);
   applyTagPillStyle(settings.tag_pill_style);
-  applyDesign(settings.design);
   applyEditorLineNumbers(settings.editor_line_numbers);
   applyFocusEffectControls(settings);
   applySettingsControls(settings);
@@ -3065,7 +3050,6 @@ async function saveSettings(patch, { manualTheme = false, scheduleChanged = fals
   applyCodeFontSize(settings.code_font_size);
   applyEditorCursorType(settings.cursor_type);
   applyTagPillStyle(settings.tag_pill_style);
-  applyDesign(settings.design);
   applyEditorLineNumbers(settings.editor_line_numbers);
   applyFocusEffectControls(settings);
   applySettingsControls(settings);
@@ -3796,11 +3780,6 @@ el.codeFontSize.addEventListener("input", () => applyCodeFontSize(el.codeFontSiz
 el.codeFontSize.addEventListener("change", () => saveSettings({ code_font_size: el.codeFontSize.value }).catch((error) => setError(error.message)));
 el.cursorType.addEventListener("change", () => saveSettings({ cursor_type: el.cursorType.value }).catch((error) => setError(error.message)));
 el.tagPillStyle.addEventListener("change", () => saveSettings({ tag_pill_style: el.tagPillStyle.value }).catch((error) => setError(error.message)));
-el.design.addEventListener("change", () => {
-  // Switch at once; the save only makes it stick.
-  applyDesign(el.design.value);
-  saveSettings({ design: el.design.value }).catch((error) => setError(error.message));
-});
 el.editorLineNumbersInput.addEventListener("change", () => {
   state.settings = {
     ...state.settings,
