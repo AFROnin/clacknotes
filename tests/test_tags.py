@@ -41,7 +41,11 @@ class TagParserTest(unittest.TestCase):
 
     def test_tag_pill_style_normalization(self) -> None:
         self.assertEqual(db.normalize_tag_pill_style("outline"), "outline")
-        self.assertEqual(db.normalize_tag_pill_style("unknown"), "soft")
+        self.assertEqual(db.normalize_tag_pill_style("gunmetal"), "gunmetal")
+        self.assertEqual(db.normalize_tag_pill_style("unknown"), "outline")
+        # Removed designs fall back to Ticket.
+        self.assertEqual(db.normalize_tag_pill_style("soft"), "outline")
+        self.assertEqual(db.normalize_tag_pill_style("mono"), "outline")
 
     def test_code_font_size_normalization(self) -> None:
         self.assertEqual(db.normalize_code_font_size("18"), "18")
