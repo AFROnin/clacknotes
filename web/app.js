@@ -796,7 +796,7 @@ function normalizeCursorType(cursorType) {
 }
 
 function normalizeTagPillStyle(style) {
-  return TAG_PILL_STYLE_VALUES.has(style) ? style : "outline";
+  return TAG_PILL_STYLE_VALUES.has(style) ? style : "soft";
 }
 
 function normalizeBoolean(value) {
