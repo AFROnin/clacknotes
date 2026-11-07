@@ -8,7 +8,7 @@
     <!-- Home screen icons: round for Android shortcuts, plus an adaptive version the launcher shapes itself. -->
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/styles.css?v=91" />
+    <link rel="stylesheet" href="/styles.css?v=92" />
   </head>
   <body>
     <section id="auth-screen" class="auth-screen">
@@ -166,7 +166,7 @@
                 <path d="m8.7 13.3 6.6 3.9" />
               </svg>
             </button>
-            <button id="import-button" class="icon-button" title="Import Markdown" aria-label="Import Markdown">
+            <button id="import-button" class="icon-button phone-hidden" title="Import Markdown" aria-label="Import Markdown">
               <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M5 14.5v4h14v-4" />
                 <path d="M7 18.5h10" />
@@ -184,7 +184,7 @@
                 <path d="M14 11v6" />
               </svg>
             </button>
-            <button id="export-button" class="icon-button" title="Export Markdown" aria-label="Export Markdown">
+            <button id="export-button" class="icon-button phone-hidden" title="Export Markdown" aria-label="Export Markdown">
               <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M5 14.5v4h14v-4" />
                 <path d="M7 18.5h10" />
@@ -254,7 +254,7 @@
               </svg>
               <span>Appearance</span>
             </button>
-            <button class="settings-nav-button" data-settings-section="shortcuts" type="button">
+            <button class="settings-nav-button phone-hidden" data-settings-section="shortcuts" type="button">
               <svg class="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <rect x="3" y="6" width="18" height="12" rx="2.5" />
                 <path class="icon-dot" d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01" />
@@ -428,7 +428,7 @@
               </div>
             </section>
 
-            <section id="settings-section-shortcuts" class="settings-section" data-keywords="keyboard keys hotkeys keybindings" hidden>
+            <section id="settings-section-shortcuts" class="settings-section phone-hidden" data-keywords="keyboard keys hotkeys keybindings" hidden>
               <h2 class="settings-section-title">Shortcuts</h2>
               <div class="shortcut-list" aria-label="Keyboard shortcuts">
                 <div class="shortcut-row">
@@ -603,7 +603,7 @@
 
     <script src="/merge.js?v=1"></script>
     <script src="/sun.js?v=1"></script>
-    <script src="/app.js?v=86"></script>
+    <script src="/app.js?v=87"></script>
     <script src="/console-typewriter.js?v=56"></script>
   </body>
 </html>

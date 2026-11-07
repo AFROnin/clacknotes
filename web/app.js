@@ -1793,7 +1793,8 @@ function applySettingsSearch() {
     button?.classList.remove("active");
     button?.setAttribute("aria-current", "false");
     let hits = 0;
-    if (button && !button.hidden) {
+    const shown = button && !button.hidden && !(PHONE_LAYOUT.matches && button.classList.contains("phone-hidden"));
+    if (shown) {
       const sectionText = `${button.textContent} ${section.dataset.keywords || ""}`;
       for (const group of section.querySelectorAll(".settings-group, .shortcut-list")) {
         const heading = group.querySelector(":scope > h3")?.textContent || "";

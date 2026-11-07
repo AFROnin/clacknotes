@@ -2890,12 +2890,12 @@ textarea {
 
   /* The strip you drag the sheet by. Tall enough to grab easily, and the text starts below it. */
   .preview-handle {
-    --handle-pill-top: 12px;
+    --handle-pill-top: 11px;
     position: sticky;
     z-index: 1;
     top: 0;
     display: block;
-    height: 44px;
+    height: 30px;
     margin: 0 -24px 4px;
     background: var(--panel);
     touch-action: none;
@@ -2917,12 +2917,17 @@ textarea {
   /* Full screen: the strip is taller and its pill sits lower, so pulling the sheet back down
      starts well below the top edge, where Android would open its notification shade instead. */
   .editor-grid.preview-sheet-full .preview-handle {
-    --handle-pill-top: 34px;
-    height: 72px;
+    --handle-pill-top: 28px;
+    height: 60px;
   }
 }
 
 @media (max-width: 560px) {
+  /* Desktop-only items: import/export in the note header, the keyboard shortcuts in settings. */
+  .phone-hidden {
+    display: none !important;
+  }
+
   .app,
   .app.sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
