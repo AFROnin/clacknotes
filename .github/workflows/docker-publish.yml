@@ -79,5 +79,10 @@ jobs:
           build-args: |
             CLACK_VERSION=${{ steps.build.outputs.version }}
             CLACK_BUILT=${{ steps.build.outputs.built }}
+          # A plain image manifest, without the provenance/SBOM attestations build-push-action adds
+          # by default: those turn "latest" into an image index, and Unraid's update check then
+          # never sees that a new build is out.
+          provenance: false
+          sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
