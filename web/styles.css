@@ -1892,12 +1892,6 @@ textarea {
   user-select: none;
 }
 
-.preview-label {
-  margin-bottom: 10px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .preview .checklist {
   margin: 0 0 12px;
   padding: 0;
@@ -2900,13 +2894,15 @@ textarea {
     padding-top: env(safe-area-inset-top);
   }
 
+  /* The strip you drag the sheet by. Tall enough to grab easily, and the text starts below it. */
   .preview-handle {
+    --handle-pill-top: 12px;
     position: sticky;
     z-index: 1;
     top: 0;
     display: block;
-    height: 22px;
-    margin: 0 -24px;
+    height: 44px;
+    margin: 0 -24px 4px;
     background: var(--panel);
     touch-action: none;
     cursor: grab;
@@ -2915,7 +2911,7 @@ textarea {
   .preview-handle::before {
     content: "";
     position: absolute;
-    top: 9px;
+    top: var(--handle-pill-top);
     left: 50%;
     width: 40px;
     height: 4px;
@@ -2924,9 +2920,11 @@ textarea {
     transform: translateX(-50%);
   }
 
-  .preview-label {
-    touch-action: none;
-    cursor: grab;
+  /* Full screen: the strip is taller and its pill sits lower, so pulling the sheet back down
+     starts well below the top edge, where Android would open its notification shade instead. */
+  .editor-grid.preview-sheet-full .preview-handle {
+    --handle-pill-top: 34px;
+    height: 72px;
   }
 }
 

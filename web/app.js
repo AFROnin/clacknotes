@@ -3615,7 +3615,7 @@ el.previewResizer.addEventListener("pointerdown", (event) => {
 });
 el.preview.addEventListener("pointerdown", (event) => {
   if (!PREVIEW_SHEET.matches || !state.previewSheetOpen || !event.isPrimary) return;
-  if (!event.target.closest(".preview-handle, .preview-label")) return;
+  if (!event.target.closest(".preview-handle")) return;
   event.preventDefault();
   const startY = event.clientY;
   const startTime = performance.now();
