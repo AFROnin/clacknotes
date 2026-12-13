@@ -1,16 +1,21 @@
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy
-
+# --- build: install exactly the locked dependencies into /app/.venv ---
+FROM python:3.12-slim-trixie AS build
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-
-# Exactly the library versions in uv.lock, so every build gets the same dependencies.
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-dev --frozen
 
+# --- runtime: plain Python + the venv, no uv or build tools ---
+FROM python:3.12-slim-trixie
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/app/.venv/bin:$PATH"
+
+WORKDIR /app
+COPY --from=build /app/.venv /app/.venv
 COPY . .
 
 # Which build this is (set by the GitHub workflow); shown in Settings.
@@ -21,4 +26,4 @@ ENV CLACK_VERSION=${CLACK_VERSION} \
 
 EXPOSE 8000
 
-CMD ["uv", "run", "--frozen", "--no-dev", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log", "--log-level", "warning"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log", "--log-level", "warning"]

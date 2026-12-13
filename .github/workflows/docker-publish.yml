@@ -7,6 +7,8 @@ on:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly rebuild for base-image security fixes
 
 permissions:
   contents: read
@@ -86,3 +88,5 @@ jobs:
           sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          pull: true
+          no-cache: ${{ github.event_name == 'schedule' }}
